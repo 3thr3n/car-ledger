@@ -184,7 +184,7 @@ A [release](https://github.com/3thr3n/car-ledger/releases) (e.g. `1.0.0`) publis
 latest release.
 
 Every build of `develop` is a prerelease `<next release>-dev.<run number>`, installed with `--devel` (a version range
-needs a prerelease suffix, e.g. `>=1.1.0-0`). Leave `carLedger.image.tag` empty: each chart runs the image of its own
+needs a prerelease suffix, e.g. `>=1.0.1-0`). Leave `carLedger.image.tag` empty: each chart runs the image of its own
 build.
 
 What changed is in [CHANGELOG.md](CHANGELOG.md) (from 1.0.0 on), what stays stable within 1.x in
