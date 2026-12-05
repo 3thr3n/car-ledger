@@ -4,7 +4,7 @@ The notable changes of each release, in the format of [Keep a Changelog](https:/
 From 1.0.0 on the versions follow [docs/STABILITY.md](docs/STABILITY.md); the upgrade steps are in
 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#upgrading-to-the-current-version).
 
-## [Unreleased]
+## [1.0.1] - 2026-12-05
 
 ### Fixed
 
