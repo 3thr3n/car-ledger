@@ -6,6 +6,19 @@ import { aliceApi, day, resetAccounts } from './helpers';
 test.beforeAll(resetAccounts);
 
 /**
+ * Loaded with its data; the map keeps a request of its worker open (maplibre
+ * 6.16+), so the track page is never network idle
+ */
+async function loaded(page: Page, url: string) {
+  if (url.endsWith('/track')) {
+    await expect(page.locator('.maplibregl-canvas')).toBeVisible();
+    await expect(page.getByTestId('track-drives')).toBeVisible();
+  } else {
+    await page.waitForLoadState('networkidle');
+  }
+}
+
+/**
  * WCAG 2.1 AA of the main pages (#543): axe finds what can be checked by a
  * tool, e.g. contrast, names and structure; the keyboard is tested by hand
  * below. A car with entries, trips and a GPS track, so the pages are filled.
@@ -98,7 +111,7 @@ test.describe.serial('accessibility', () => {
       ];
       for (const [url, open] of pages) {
         await page.goto(url);
-        await page.waitForLoadState('networkidle');
+        await loaded(page, url);
         if (open) {
           await open();
           await expect(page.getByRole('dialog')).toBeVisible();
@@ -155,7 +168,7 @@ test.describe.serial('accessibility', () => {
       '/admin',
     ]) {
       await page.goto(url);
-      await page.waitForLoadState('networkidle');
+      await loaded(page, url);
       const scrolled = await page.evaluate(() => {
         window.scrollTo(1000, 0);
         return window.scrollX;
