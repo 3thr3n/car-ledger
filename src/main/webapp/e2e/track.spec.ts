@@ -403,13 +403,16 @@ test.describe.serial('Drives of the GPS track', () => {
     const { token } = (await tracker.json()) as { token: string };
     await api.dispose();
 
-    // there and back an hour later, the tracker off in between
+    // there and back an hour later, the tracker off in between; at noon so
+    // both drives are on the same day, whenever the test runs
+    const noon = new Date().setHours(12, 0, 0, 0);
+    const start = noon > Date.now() ? noon - 24 * 3600_000 : noon;
     const device = await request.newContext({ baseURL: API_URL });
     const sent = await device.post('/api/device/points', {
       headers: { Authorization: `Bearer ${token}` },
       data: [
-        ...drive(Date.now() - 2 * 3600_000, true),
-        ...drive(Date.now() - 3600_000, false),
+        ...drive(start - 2 * 3600_000, true),
+        ...drive(start - 3600_000, false),
       ],
     });
     expect(sent.status()).toBe(200);
