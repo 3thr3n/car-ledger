@@ -327,10 +327,10 @@ class RecurringResourceTest
 					 "billInterval": "MONTHLY",
 					 "category": "FINANCE",
 					 "startDate": "2025-01-01",
-					 "endDate": "2026-12-31",
+					 "endDate": "%s",
 					 "amount": 500.00
 				 }
-				""";
+				""".formatted(LocalDate.now().plusYears(1));
 
 		given()
 				.pathParam("carId", carId)
