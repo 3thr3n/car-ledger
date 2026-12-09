@@ -16,7 +16,8 @@ import de.codeflowwizardry.carledger.rest.car.track.TrackPoint;
  * The pieces between the points are sampled every few meters on a grid of
  * {@link #CELL} meters, per axis of the direction. Each point then moves
  * sideways
- * onto the average of the samples around it with about its direction. A street
+ * onto the average of the samples around it with about its direction, of those
+ * up to {@link #CELL} meters across its direction. A street
  * passed once stays as it is; the raw points aren't changed.
  */
 final class SharedLine
@@ -32,6 +33,11 @@ final class SharedLine
 	 * next to it
 	 */
 	static final int AXES = 8;
+	/**
+	 * meters across the direction: samples this near count fully, from
+	 * {@link #CELL} on not
+	 */
+	private static final double SAME_STREET = 6;
 
 	/** the sum of the samples of a cell and axis */
 	private static final class Cell
@@ -154,9 +160,11 @@ final class SharedLine
 			return point;
 		}
 
+		double ux = dx / length;
+		double uy = dy / length;
 		double x = 0;
 		double y = 0;
-		int samples = 0;
+		double samples = 0;
 		for (int a = axis - 1; a <= axis + 1; a++)
 		{
 			int near = Math.floorMod(a, AXES);
@@ -167,9 +175,13 @@ final class SharedLine
 					Cell cell = cells.get(key(c, r, near));
 					if (cell != null)
 					{
-						x += cell.x;
-						y += cell.y;
-						samples += cell.samples;
+						// by the distance across, not the grid: a carriageway next to it in some cells
+						// would pull the line back and forth (zigzag)
+						double across = Math.abs((cell.x / cell.samples - px) * uy - (cell.y / cell.samples - py) * ux);
+						double weight = Math.clamp((CELL - across) / (CELL - SAME_STREET), 0, 1);
+						x += cell.x * weight;
+						y += cell.y * weight;
+						samples += cell.samples * weight;
 					}
 				}
 			}
@@ -180,8 +192,6 @@ final class SharedLine
 		}
 
 		// only the part across the direction
-		double ux = dx / length;
-		double uy = dy / length;
 		double ox = x / samples - px;
 		double oy = y / samples - py;
 		double along = ox * ux + oy * uy;
