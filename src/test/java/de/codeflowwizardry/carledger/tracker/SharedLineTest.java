@@ -144,6 +144,38 @@ class SharedLineTest
 	}
 
 	@Test
+	void shouldKeepCarriagewaysApartWithoutZigzag()
+	{
+		// to the north-east, the other carriageway 20 m further east: 14 m across, over
+		// the cells of the grid
+		List<List<TrackPoint>> drives = new ArrayList<>();
+		for (double east : new double[] {
+				0, 20
+		})
+		{
+			List<TrackPoint> drive = new ArrayList<>();
+			for (double s = 0; s <= 1000; s += 7)
+			{
+				drive.add(point(s, s + east));
+			}
+			second += 3600;
+			drives.add(drive);
+		}
+		SharedLine shared = shared(drives);
+
+		for (List<TrackPoint> drive : drives)
+		{
+			List<TrackPoint> moved = shared.apply(drive);
+			for (int i = 0; i < drive.size(); i++)
+			{
+				double across = (east(moved.get(i)) - east(drive.get(i)) - north(moved.get(i)) + north(drive.get(i)))
+						/ Math.sqrt(2);
+				assertEquals(0, across, 0.5);
+			}
+		}
+	}
+
+	@Test
 	void shouldKeepParallelStreetsApart()
 	{
 		List<TrackPoint> west = northSouth(0, 1000, 0);
