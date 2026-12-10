@@ -42,7 +42,7 @@
     "papaparse": "^5.7.1",
     "react": "^19",
     "react-dom": "^19",
-    "react-i18next": "^17.1.2",
+    "react-i18next": "^17.1.13",
     "react-number-format": "^5.4.5",
     "react-toastify": "^11.2.0",
     "workbox-core": "^7.4.1",
